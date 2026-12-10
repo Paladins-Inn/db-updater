@@ -1,5 +1,5 @@
-= Manual DB-UPDATER
-include::partial$config.adoc[]
+= DB-UPDATER
+include::ROOT:partial$config.adoc[]
 Roland T. Lichti <klenkes74@paladins-inn.de>
 
 :note-caption: Abstract
