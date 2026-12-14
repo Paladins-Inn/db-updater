@@ -9,6 +9,13 @@ LABEL org.opencontainers.image.title="db-updater" \
       org.opencontainers.image.licenses="AGPL-3.0" \
       org.opencontainers.image.base.name="quay.io/paladinsinn/db-updater"
 
+
+ENV TZ=UTC \
+  LANG=C.UTF-8
+
+USER 1000
+ENTRYPOINT ["java", "-XX:+ExitOnOutOfMemoryError", "-XX:MaxRAMPercentage=75.0", "-Dfile.encoding=UTF-8", "-Duser.timezone=UTC", "-jar", "/app.jar", "--update-database"]
+
 COPY --chown=1000:1000 --chmod=0555 \
   ./target/app.jar \
   ./src/main/resources/db/changelog/db.changelog-master.yaml \
@@ -16,9 +23,3 @@ COPY --chown=1000:1000 --chmod=0555 \
   ./CHANGELOG.md \
   ./KES*.pdf \
   /
-
-ENV TZ=UTC \
-  LANG=C.UTF-8
-
-USER 1000
-ENTRYPOINT ["java", "-XX:+ExitOnOutOfMemoryError", "-XX:MaxRAMPercentage=75.0", "-Dfile.encoding=UTF-8", "-Duser.timezone=UTC", "-jar", "/app.jar", "--update-database"]
