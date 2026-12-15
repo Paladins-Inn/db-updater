@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: update-database-test-001
+      author: db-updater
+      changes:
+        - createTable:
+            tableName: update_database_test
+            columns:
+              - column:
+                  name: id
+                  type: INT
