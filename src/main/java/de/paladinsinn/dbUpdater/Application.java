@@ -97,10 +97,11 @@ public class Application implements Runnable {
     public void run() {
         if (updateDatabase) {
             try (
+                // Als Kommandozeilenargument, nicht als Default-Property: Default-Properties haben die niedrigste
+                // Priorität und würden von "spring.liquibase.enabled: false" in application.yaml überstimmt.
                 @SuppressWarnings("unused") var ctx = new SpringApplicationBuilder(Application.class)
                     .web(WebApplicationType.NONE)
-                    .properties("spring.liquibase.enabled=true")
-                    .run()) {
+                    .run("--spring.liquibase.enabled=true")) {
                 log.info("Datenbankupdate erfolgreich abgeschlossen.");
             }
         } else {
