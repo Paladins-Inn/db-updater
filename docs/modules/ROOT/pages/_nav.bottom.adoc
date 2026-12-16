@@ -1,4 +1,4 @@
 include::ROOT:partial$config.adoc[]
 * Appendix
-** xref:ROOT:glossary.adoc[]
-** xref:ROOT:bibliography.adoc[]
+** xref:torg:ROOT:glossary.adoc[]
+** xref:torg:ROOT:bibliography.adoc[]

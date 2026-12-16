@@ -8,8 +8,9 @@
 :icons: font
 :partnums:
 :system: db-updater
-include::page$_includes.bibliography.adoc[]
-include::page$_includes.glossary.adoc[]include::arc42:_02_architecture_constraints.include.adoc[]
+include::torg:ROOT:page$_bibliography.include.adoc[]
+include::torg:ROOT:page$_glossary.include.adoc[]
+include::arc42:_02_architecture_constraints.include.adoc[]
 include::arc42:_03_stakeholder.include.adoc[]
 include::arc42:09_architecture_decisions/_include.adoc[]
 include::arc42:_10_quality_requirements.include.adoc[]

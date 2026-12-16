@@ -11,6 +11,6 @@ include::arc42:partial$abstract.adoc[]
 
 include::_nav.main.adoc[]
 
-include::arc42:_nav.adoc[]
+include::db-updater:arc42:page$_nav.adoc[]
 
-include::_nav.appendix.adoc[]
+include::_nav.bottom.adoc[]
