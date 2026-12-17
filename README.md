@@ -32,6 +32,30 @@ Die Datenbankverbindung und Liquibase-Parameter werden über Umgebungsvariablen 
 Alternativ kann eine `application.yaml` im Arbeitsverzeichnis oder unter `config/application.yaml`
 abgelegt werden, um Spring-Boot-Konfiguration zu überschreiben.
 
+### Schema anlegen
+
+Liquibase legt ein fehlendes Schema nicht selbst an. Der db-updater führt deshalb vor dem Update für
+`LIQUIBASE_DEFAULT_SCHEMA` (und `spring.liquibase.liquibase-schema`, falls gesetzt) ein
+`CREATE SCHEMA IF NOT EXISTS <schema>` aus. Ein neu angelegtes Schema steht als `Schema <schema> angelegt.` auf
+INFO im Log. Der Datenbankbenutzer braucht dafür das Recht `CREATE` auf der Datenbank; bei CloudNativePG hat es der
+Eigentümer der Datenbank.
+
+### Prüfung der Eingaben
+
+Bevor eine Anweisung die Datenbank erreicht, prüft der db-updater jede Liquibase-Einstellung, die in SQL landet,
+gegen eine Positivliste. Ein unzulässiger Wert bricht den Start ab; die Meldung nennt die Einstellung und das
+erlaubte Muster, aber nicht den Wert.
+
+| Einstellung                                                                                                   | Erlaubt                                 |
+|---------------------------------------------------------------------------------------------------------------|-----------------------------------------|
+| `default-schema`, `liquibase-schema`, `liquibase-tablespace`, `database-change-log-table`, `database-change-log-lock-table` | einfacher SQL-Bezeichner, höchstens 63 Zeichen |
+| `contexts`, `label-filter`                                                                                    | Buchstaben, Ziffern, `_ . - , ( ) !`, Leerzeichen |
+| `tag`                                                                                                         | Buchstaben, Ziffern, `_ . -`            |
+| `change-log`                                                                                                  | Pfad aus Buchstaben, Ziffern, `_ . / -`, optional mit `classpath:` oder `file:` |
+
+Datenbank-URL, Benutzer und Passwort gehen nur als Parameter an den JDBC-Treiber und nie in eine SQL-Anweisung;
+sie werden nicht geprüft, damit ein Passwort jedes Zeichen enthalten darf.
+
 ## Changelogs
 
 Die Liquibase-Changelogs werden unter `src/main/resources/db/changelog/` abgelegt.
