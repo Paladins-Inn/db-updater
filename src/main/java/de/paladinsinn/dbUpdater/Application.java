@@ -17,6 +17,8 @@
 
 package de.paladinsinn.dbUpdater;
 
+import java.util.function.IntConsumer;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -74,14 +76,16 @@ public class Application implements Runnable {
     )
     private boolean updateDatabase;
 
+    /** Beendet die JVM mit dem Exit-Code; Tests ersetzen es, um {@link #main(String[])} prüfen zu können. */
+    static IntConsumer exit = System::exit;
+
     /**
      * Einstiegspunkt der Anwendung. Die Argument-Verarbeitung erfolgt über picocli.
      *
      * @param args Kommandozeilenargumente
      */
     static void main(final String[] args) {
-        int exitCode = new CommandLine(new Application()).execute(args);
-        System.exit(exitCode);
+        exit.accept(new CommandLine(new Application()).execute(args));
     }
 
     /**

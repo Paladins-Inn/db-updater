@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Roland T. Lichti, Kaiserpfalz EDV-Service
+  ~ SPDX-License-Identifier: AGPL-3.0-or-later
+  -->
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<!-- Copied unchanged from Paladins-Inn/torg (checkstyle-suppressions.xml), so both projects check alike. -->
+<suppressions>
+  <!-- Lombok generates the public accessors for immutable domain fields. -->
+  <suppress checks="JavadocVariable|VisibilityModifier" files=".*\.java$"/>
+  <!-- Final parameters and constructor parameter names add no value to immutable Java records and Lombok classes. -->
+  <suppress checks="FinalParameters|HiddenField" files=".*\.java$"/>
+  <!-- The number of parameters is not limited (project owner decision 2026-12-16): Spring injection, records, view
+       models, and request binding need as many parameters as they have collaborators or values. -->
+  <suppress checks="ParameterNumber" files=".*\.java$"/>
+  <!-- Asterisk imports are allowed project-wide. -->
+  <suppress checks="AvoidStarImport" files=".*\.java$"/>
+  <!-- Package and framework wiring types do not expose application-facing API contracts. -->
+  <suppress checks="JavadocPackage" files=".*\.java$"/>
+  <suppress checks="MissingJavadocMethod|JavadocMethod" files=".*\.java$"/>
+  <suppress checks="JavadocType" files=".*/domain/model/.*\.java$"/>
+  <suppress checks="MissingJavadocMethod" files=".*/MarkupConfiguration\.java$"/>
+  <!-- Persistence mappings encode schema values and derive boilerplate accessors. -->
+  <suppress checks="MagicNumber|AvoidStarImport" files=".*/(data/model|data/repository|data/mapper|de/kaiserpfalz/liquibase)/.*\.java$"/>
+  <!-- Dice and bonus chart encode the published Torg Eternity rule tables (ADR-033). -->
+  <suppress checks="MagicNumber" files=".*/torg/core/domain/dice/.*\.java$"/>
+  <!-- Spring Boot configuration classes must retain a constructor visible to CGLIB. -->
+  <suppress checks="HideUtilityClassConstructor" files=".*/(TorgCodexApplication|TorgCodexDataApplication|DcisApplication)\.java$"/>
+</suppressions>
