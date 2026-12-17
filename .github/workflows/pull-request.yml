@@ -1,11 +1,9 @@
 # Checks a pull request: Maven verify (tests, Checkstyle, coverage gate) and the container build, without pushing.
 #
-# This workflow needs only read access. Pull requests that a bot opens with its GITHUB_TOKEN (release-please,
-# Dependabot) get a read-only token, and a workflow that asks for more fails before any job starts. That is why the
-# image push lives in container.yml, which runs only for a push to main and in the release run.
-#
-# The pull requests of release-please change only the version, CHANGELOG.md, and the manifest; the push of their merge
-# builds anyway. Their check is skipped.
+# This workflow needs only read access. Pull requests of Dependabot get a read-only token, and a workflow that asks for
+# more fails before any job starts. That is why the image push lives in container.yml, which runs only for a push to
+# main and in the release run. The pull requests of release-please come from the GitHub App and are checked like all
+# others.
 
 name: Pull Request
 
@@ -19,7 +17,6 @@ permissions:
 jobs:
   verify:
     name: Verify with Maven & Build Container
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
 
     steps:
