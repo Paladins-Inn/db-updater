@@ -4,7 +4,9 @@
 #   push to main      builds and pushes only -SNAPSHOT images
 #   release run       release-please.yml calls this workflow with release: true for a new release and pushes only
 #                     images with a release version, built from the release commit
-#   pull request      builds and checks, pushes nothing
+#
+# Pull requests are checked by pull-request.yml: this workflow needs write access, which pull requests of bots
+# (release-please, Dependabot) do not get.
 #
 # A push between a release and its snapshot pull request therefore never overwrites a release tag.
 #
@@ -27,8 +29,6 @@ on:
       - 'README.md'
       - 'CHANGELOG.md'
       - '.github/workflows/container.yml'
-  pull_request:
-    branches: [ "main" ]
   workflow_call:
     inputs:
       release:
@@ -87,11 +87,9 @@ jobs:
 
     # Optional: Uploads the full dependency graph to GitHub to improve the quality of Dependabot alerts this repository can receive
     - name: Update dependency graph
-      if: github.event_name != 'pull_request'
       uses: advanced-security/maven-dependency-submission-action@a64327a7329c9939cf675e458452febe1894a70c # v6.0.1
 
     - name: Login to Quay.io
-      if: github.event_name != 'pull_request'
       uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
       with:
         registry: quay.io
@@ -104,7 +102,7 @@ jobs:
         context: .
         platforms: linux/amd64
         # A snapshot only from a push to main, a release version only from the release run.
-        push: ${{ github.event_name != 'pull_request' && (env.RELEASE_RUN == 'true') != endsWith(env.RELEASE_VERSION, '-SNAPSHOT') }}
+        push: ${{ (env.RELEASE_RUN == 'true') != endsWith(env.RELEASE_VERSION, '-SNAPSHOT') }}
         tags: |
           ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.RELEASE_VERSION }}
           ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.RELEASE_VERSION }}-${{ env.SHORT_SHA }}
