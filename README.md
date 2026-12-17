@@ -75,7 +75,21 @@ databaseChangeLog:
 mvn clean package
 ```
 
-Das fertige Jar liegt unter `target/db-updater.jar`.
+Das fertige Jar liegt unter `target/app.jar`. `mvn verify` prüft zusätzlich Checkstyle und die Testabdeckung
+(100 % Zeilen, Zweige und Methoden), wie in Paladins-Inn/torg.
+
+## Releases
+
+Versionen und `CHANGELOG.md` erzeugt [release-please](https://github.com/googleapis/release-please) aus den
+Conventional Commits auf `main` (`.github/workflows/release-please.yml`), wie in Paladins-Inn/torg:
+
+1. Jeder Push auf `main` baut das Image `quay.io/paladinsinn/db-updater:<version>-SNAPSHOT` und `latest`.
+2. release-please hält einen Release-Pull-Request offen. Sein Merge setzt die Version in `pom.xml`, schreibt
+   `CHANGELOG.md`, legt Tag `v<version>` und GitHub-Release an und baut das Release-Image
+   `quay.io/paladinsinn/db-updater:<version>`.
+3. Danach setzt ein Pull Request von release-please die nächste `-SNAPSHOT`-Version; der Workflow merged ihn sofort.
+
+Versionen werden nie von Hand geändert.
 
 ## Beispiel: Kubernetes Job
 

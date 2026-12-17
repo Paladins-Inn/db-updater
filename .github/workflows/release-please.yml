@@ -1,0 +1,79 @@
+# Release automation, the same scheme as release-please.yml in Paladins-Inn/torg (ADR-048 there): release-please reads
+# the Conventional Commits on main and keeps one release pull request (release-please-config.json). Tags are
+# v<version>, as before.
+#
+# The release pull request sets the release version in pom.xml and writes CHANGELOG.md. Merging it creates the tag and
+# the GitHub release, and this workflow builds and pushes the release image. release-please then opens a pull request
+# that moves the project to the next -SNAPSHOT version, and this workflow merges it at once.
+#
+# The job uses the GITHUB_TOKEN of the run: the pull requests, tags, and releases it creates start no other workflow.
+# The merge of a release pull request is a push to main by a user, so it starts container.yml as usual.
+#
+# The repository setting "Allow GitHub Actions to create and approve pull requests" must be on.
+
+name: Release Please
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+# One run at a time: two runs must not update the same release pull request.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release-please:
+    name: Release Pull Request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+
+    outputs:
+      release-created: ${{ steps.release.outputs.release_created }}
+
+    steps:
+    # Pinned to the commit of v5.0.3 (bundles release-please 17.12).
+    - name: Release Please
+      id: release
+      uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        config-file: release-please-config.json
+        manifest-file: .release-please-manifest.json
+
+    # A snapshot pull request only moves the project to the next -SNAPSHOT version. It is merged at once, so the
+    # development continues on the next snapshot. Only pull requests of release-please whose title ends with -SNAPSHOT
+    # are merged; release pull requests stay manual.
+    - name: Merge the snapshot pull requests
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh pr list --repo "${GITHUB_REPOSITORY}" --state open --author 'app/github-actions' \
+            --json number,title,headRefName \
+            --jq '.[] | select(.headRefName | startswith("release-please--")) | select(.title | endswith("-SNAPSHOT")) | .number' \
+          | while read -r pr; do
+              echo "Merging the snapshot pull request #${pr}"
+              gh pr merge "${pr}" --repo "${GITHUB_REPOSITORY}" --merge
+            done
+
+  # The release image comes from the release run, built from the release commit; only images with a release version
+  # are pushed. A push to main builds and pushes only -SNAPSHOT images (see container.yml).
+  release-image:
+    name: Release image of db-updater
+    needs: release-please
+    if: needs.release-please.outputs.release-created == 'true'
+    permissions:
+      contents: write
+      packages: write
+      attestations: write
+      id-token: write
+    uses: ./.github/workflows/container.yml
+    with:
+      release: true
+    secrets: inherit
