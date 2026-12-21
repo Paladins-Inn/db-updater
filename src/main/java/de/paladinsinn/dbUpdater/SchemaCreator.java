@@ -97,6 +97,9 @@ public class SchemaCreator implements BeanPostProcessor {
                 return false;
             }
             try (Statement statement = connection.createStatement()) {
+                // Safe against SQL injection: DDL cannot use bind parameters for identifiers. The name passed the
+                // allowlist LiquibaseInputValidator.IDENTIFIER ([A-Za-z_][A-Za-z0-9_]{0,62}) at the top of this method,
+                // and it stays unquoted on purpose so that the database folds its case like it does for Liquibase.
                 statement.execute("CREATE SCHEMA IF NOT EXISTS " + schema);
             }
             if (!connection.getAutoCommit()) {
