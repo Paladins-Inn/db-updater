@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.2](https://github.com/Paladins-Inn/db-updater/compare/v1.1.1...v1.1.2) (2026-12-22)
+
+
+### Bugfixes
+
+* doc generation fixed a bit more. ([ab6c3b9](https://github.com/Paladins-Inn/db-updater/commit/ab6c3b957d690a459ceaa2b3698961a10ccff1d1))
+
 ## [1.1.1](https://github.com/Paladins-Inn/db-updater/compare/v1.1.0...v1.1.1) (2026-12-17)
 
 
